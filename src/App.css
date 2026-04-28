@@ -84,6 +84,18 @@
   gap: 8px;
 }
 
+.stat-card.balance {
+  border-left: 4px solid #3b82f6;
+}
+
+.stat-card.income {
+  border-left: 4px solid #10b981;
+}
+
+.stat-card.expense {
+  border-left: 4px solid #ef4444;
+}
+
 .stat-card span {
   color: #94a3b8;
   font-size: 0.88rem;
@@ -92,6 +104,37 @@
 .stat-card strong {
   color: #f8fafc;
   font-size: 1.18rem;
+}
+
+/* Charts Section */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.chart-card {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.chart-card h3 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+.no-data {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  color: #64748b;
+  font-size: 0.9rem;
 }
 
 .dashboard-grid {

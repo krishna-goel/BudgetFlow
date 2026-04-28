@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend, AreaChart, Area, CartesianGrid, XAxis, YAxis } from "recharts";
 import "./App.css";
 
-const categoryChoices = [
-  "Food",
+const COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#06b6d4"];
+const categoryChoices = [  
+"Food",
   "Transport",
   "Utilities",
   "Shopping",
@@ -159,6 +161,33 @@ function App() {
     if (expenses.length === 0) return 0;
     return Math.round(totalSpent / expenses.length);
   }, [expenses, totalSpent]);
+
+  // Chart data: Category breakdown for Pie Chart
+  const categoryData = useMemo(() => {
+    const categoryMap = {};
+    expenses.forEach((expense) => {
+      const cat = expense.category || "Other";
+      categoryMap[cat] = (categoryMap[cat] || 0) + expense.amount;
+    });
+    return Object.entries(categoryMap).map(([name, value]) => ({ name, value }));
+  }, [expenses]);
+
+  // Chart data: Monthly trend for Line Chart
+  const monthlyData = useMemo(() => {
+    const monthMap = {};
+    expenses.forEach((expense) => {
+      const date = new Date(expense.date);
+      const monthKey = `${date.toLocaleString("default", { month: "short" })} ${date.getFullYear()}`;
+      monthMap[monthKey] = (monthMap[monthKey] || 0) + expense.amount;
+    });
+    return Object.entries(monthMap)
+      .sort((a, b) => new Date(a[0]) - new Date(b[0]))
+      .map(([month, amount]) => ({ month, amount }));
+  }, [expenses]);
+
+  // Demo income (you can connect to real income data later)
+  const totalIncome = useMemo(() => totalSpent + 50000, [totalSpent]); // Example: income = expenses + balance
+  const totalBalance = useMemo(() => totalIncome - totalSpent, [totalIncome, totalSpent]);
 
   const currency = (value) =>
     new Intl.NumberFormat("en-IN", {
@@ -347,21 +376,75 @@ function App() {
         </header>
 
         <section className="stats-grid">
-          <article className="stat-card">
-            <span>Total Tracked</span>
+          <article className="stat-card balance">
+            <span>💰 Total Balance</span>
+            <strong>{currency(totalBalance)}</strong>
+          </article>
+          <article className="stat-card income">
+            <span>📥 Total Income</span>
+            <strong>{currency(totalIncome)}</strong>
+          </article>
+          <article className="stat-card expense">
+            <span>📤 Total Expense</span>
             <strong>{currency(totalSpent)}</strong>
           </article>
           <article className="stat-card">
-            <span>This Month</span>
+            <span>📊 This Month</span>
             <strong>{currency(monthSpent)}</strong>
           </article>
-          <article className="stat-card">
-            <span>Avg. Expense</span>
-            <strong>{currency(avgExpense)}</strong>
+        </section>
+
+        {/* Charts Section */}
+        <section className="charts-grid">
+          <article className="chart-card">
+            <h3>💰 Category Breakdown</h3>
+            {categoryData.length > 0 ? (
+              <ResponsiveContainer width="100%" height={250}>
+                <PieChart>
+                  <Pie
+                    data={categoryData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={50}
+                    outerRadius={80}
+                    paddingAngle={2}
+                    dataKey="value"
+                    label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                    labelLine={false}
+                  >
+                    {categoryData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip formatter={(value) => `₹${value.toLocaleString()}`} />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="no-data">No expense data to display</div>
+            )}
           </article>
-          <article className="stat-card">
-            <span>Transactions</span>
-            <strong>{expenses.length}</strong>
+          <article className="chart-card">
+            <h3>📈 Monthly Trend</h3>
+            {monthlyData.length > 0 ? (
+              <ResponsiveContainer width="100%" height={250}>
+                <AreaChart data={monthlyData}>
+                  <defs>
+                    <linearGradient id="colorAmount" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                  <XAxis dataKey="month" tick={{ fontSize: 11 }} stroke="#6b7280" />
+                  <YAxis tick={{ fontSize: 11 }} stroke="#6b7280" tickFormatter={(value) => `₹${value}`} />
+                  <Tooltip formatter={(value) => `₹${value.toLocaleString()}`} />
+                  <Area type="monotone" dataKey="amount" stroke="#3b82f6" strokeWidth={2} fillOpacity={1} fill="url(#colorAmount)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="no-data">No expense data to display</div>
+            )}
           </article>
         </section>
 
